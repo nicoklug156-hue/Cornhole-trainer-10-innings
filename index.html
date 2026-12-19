@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d0d14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -48,7 +48,7 @@
     .key-btn.zero-wide.selected { color:#fff; }
     .action-row { display:flex; gap:8px; }
     .btn { display:block; width:100%; padding:12px; font-size:0.98rem; font-weight:700; border:none; border-radius:10px; cursor:pointer; }
-    @media (min-width: 560px) {
+    @media (min-width: 720px) and (min-height: 820px) {
       body { padding:14px 18px 18px; display:flex; flex-direction:column; min-height:100dvh; }
       .container { max-width:none; width:100%; flex:1; display:flex; flex-direction:column; }
       #train-screen, #history-screen { flex:1; display:flex; flex-direction:column; }
@@ -157,6 +157,7 @@
         <button class="btn btn-secondary" id="back-to-history-btn" type="button" style="margin-top:12px;">← Zurück zur Historie</button>
       </div>
     </div>
+
   </div>
   <script>
     const TOTAL_ROUNDS=10,STORAGE_KEY="cornhole_sessions_v1";
