@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Cornhole Training</title>
+  <style>
+    :root { --bg:#0d0d14; --card:#161622; --accent:#ff4d6d; --blue:#4cc9f0; --green:#2ec4b6; --text:#f0f0f5; --muted:#8b8b9e; --border:#2a2a3d; --input-bg:#0f0f18; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; padding:10px 12px 14px; line-height:1.3; }
+    .container { max-width:420px; margin:0 auto; }
+    header { text-align:center; margin-bottom:8px; }
+    header h1 { font-size:1.25rem; font-weight:700; }
+    header p { color:var(--muted); font-size:0.75rem; }
+    .nav-tabs { display:flex; gap:6px; margin-bottom:8px; }
+    .nav-tab { flex:1; padding:8px; text-align:center; border-radius:9px; font-weight:600; font-size:0.88rem; background:var(--card); border:1.5px solid var(--border); color:var(--muted); cursor:pointer; }
+    .nav-tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .card { background:var(--card); border-radius:14px; padding:12px; margin-bottom:8px; border:1px solid var(--border); }
+    .top-stats-bar { display:flex; justify-content:space-between; background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:6px 10px; margin-bottom:8px; }
+    .top-stat { text-align:center; flex:1; }
+    .top-stat-val { font-size:1.1rem; font-weight:800; color:var(--blue); }
+    .top-stat-val.accent { color:var(--accent); }
+    .top-stat-val.green { color:var(--green); }
+    .top-stat-lbl { font-size:0.65rem; color:var(--muted); text-transform:uppercase; }
+    .round-display { display:flex; align-items:baseline; justify-content:center; gap:6px; margin-bottom:6px; }
+    .round-number { font-size:1.9rem; font-weight:800; color:var(--accent); }
+    .round-label { font-size:0.85rem; color:var(--muted); }
+    .progress { display:flex; gap:5px; justify-content:center; margin:6px 0 12px; flex-wrap:wrap; }
+    .progress-dot { width:9px; height:9px; border-radius:50%; background:var(--border); }
+    .progress-dot.done { background:var(--green); }
+    .progress-dot.current { background:var(--accent); transform:scale(1.25); }
+    label { display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-bottom:5px; font-weight:600; }
+    .selected-preview { color:var(--text); font-weight:800; font-size:0.88rem; }
+    .input-group { margin-bottom:10px; }
+    .keypad-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .keypad-grid.bags-grid { grid-template-columns:repeat(5,1fr); }
+    .key-btn { padding:10px 0; font-size:1.1rem; font-weight:700; border-radius:9px; border:1.5px solid var(--border); background:var(--input-bg); color:var(--text); cursor:pointer; }
+    .key-btn.selected { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .key-btn.bag-btn.selected { background:var(--green); border-color:var(--green); color:#0d0d14; }
+    .key-btn:disabled { opacity:0.2; cursor:not-allowed; border-style:dashed; }
+    .key-btn.zero-wide { grid-column:span 4; padding:8px 0; font-size:0.92rem; color:var(--muted); }
+    .key-btn.zero-wide.selected { color:#fff; }
+    .action-row { display:flex; gap:8px; }
+    .btn { display:block; width:100%; padding:12px; font-size:0.98rem; font-weight:700; border:none; border-radius:10px; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fff; flex:2; }
+    .btn-cancel { background:transparent; color:var(--muted); border:1.5px solid var(--border); flex:1; font-size:0.88rem; }
+    .btn-secondary { background:transparent; color:var(--blue); border:1.5px solid var(--border); margin-top:8px; }
+    .btn-danger { background:transparent; color:var(--accent); border:1.5px solid var(--border); margin-top:10px; font-size:0.9rem; }
+    .btn:disabled { opacity:0.45; cursor:not-allowed; }
+    .summary-title { text-align:center; font-size:1.2rem; font-weight:700; margin-bottom:3px; }
+    .summary-subtitle { text-align:center; font-size:0.8rem; color:var(--muted); margin-bottom:12px; }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+    .stat-box { background:var(--input-bg); border-radius:10px; padding:10px 8px; text-align:center; border:1px solid var(--border); }
+    .stat-value { font-size:1.65rem; font-weight:800; color:var(--accent); }
+    .stat-box.blue .stat-value { color:var(--blue); }
+    .stat-box.green .stat-value { color:var(--green); }
+    .stat-label { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+    .history-item { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
+    .history-item:last-child { border-bottom:none; }
+    .four-bagger-badge { background:var(--green); color:#0d0d14; font-size:0.65rem; font-weight:700; padding:2px 5px; border-radius:4px; margin-left:5px; }
+    .avg-box { background:linear-gradient(135deg,#1a1a2e,#16213e); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; margin-bottom:12px; }
+    .avg-value { font-size:2rem; font-weight:800; color:var(--blue); }
+    .avg-label { font-size:0.78rem; color:var(--muted); }
+    .session-item { background:var(--input-bg); border-radius:10px; padding:12px 14px; margin-bottom:8px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; cursor:pointer; }
+    .session-date { font-size:0.9rem; font-weight:600; }
+    .session-time,.session-sub { font-size:0.75rem; color:var(--muted); }
+    .session-points { font-size:1.25rem; font-weight:800; color:var(--accent); text-align:right; }
+    .empty-state { text-align:center; color:var(--muted); padding:24px 10px; font-size:0.9rem; }
+    .hidden { display:none !important; }
+    .footer-note { text-align:center; color:var(--muted); font-size:0.68rem; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header><h1>🌽 Cornhole Training</h1><p>10 Aufnahmen · Dunkelmodus</p></header>
+    <div class="nav-tabs">
+      <div class="nav-tab active" id="tab-train" onclick="showScreen('train')">Training</div>
+      <div class="nav-tab" id="tab-history" onclick="showScreen('history')">Historie</div>
+    </div>
+    <div id="train-screen">
+      <div id="input-phase" class="card">
+        <div class="top-stats-bar">
+          <div class="top-stat"><div class="top-stat-val accent" id="live-points">0</div><div class="top-stat-lbl">Punkte</div></div>
+          <div class="top-stat"><div class="top-stat-val" id="live-avg">–</div><div class="top-stat-lbl">Average</div></div>
+          <div class="top-stat"><div class="top-stat-val green" id="live-bags">0</div><div class="top-stat-lbl">Säcke</div></div>
+        </div>
+        <div class="round-display"><div class="round-number" id="round-number">1</div><div class="round-label">/ 10 Aufnahmen</div></div>
+        <div class="progress" id="progress"></div>
+        <div class="input-group"><label><span>Punkte diese Aufnahme</span><span class="selected-preview" id="selected-points-display">–</span></label><div class="keypad-grid" id="points-keypad"></div></div>
+        <div class="input-group"><label><span>Säcke im Loch (0–4)</span><span class="selected-preview" id="selected-bags-display">–</span></label><div class="keypad-grid bags-grid" id="bags-keypad"></div></div>
+        <div class="action-row">
+          <button class="btn btn-cancel" id="cancel-btn" type="button">Abbrechen</button>
+          <button class="btn btn-primary" id="next-btn" type="button" disabled>Speichern & Weiter</button>
+        </div>
+      </div>
+      <div id="summary-phase" class="card hidden">
+        <div class="summary-title">Training beendet 🎯</div>
+        <div class="summary-subtitle" id="summary-avg-line">Average: –</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-value" id="total-points">0</div><div class="stat-label">Gesamtpunkte</div></div>
+          <div class="stat-box blue"><div class="stat-value" id="total-avg">0.0</div><div class="stat-label">Average / Aufnahme</div></div>
+          <div class="stat-box green"><div class="stat-value" id="total-bags">0</div><div class="stat-label">Säcke im Loch</div></div>
+          <div class="stat-box green"><div class="stat-value" id="four-baggers">0</div><div class="stat-label">Four-Bagger</div></div>
+        </div>
+        <div id="round-history"></div>
+        <button class="btn btn-primary" id="save-btn" type="button" style="margin-top:12px;">Training speichern</button>
+        <button class="btn btn-secondary" id="restart-btn" type="button">Ohne Speichern neu starten</button>
+      </div>
+    </div>
+    <div id="history-screen" class="hidden">
+      <div id="history-list-view">
+        <div class="avg-box"><div class="avg-value" id="overall-avg">–</div><div class="avg-label">Gesamtdurchschnitt (Punkte)</div></div>
+        <div class="section-title" style="display:flex;justify-content:space-between;margin-bottom:10px;"><span>Vergangene Trainings</span><span style="font-size:0.78rem;color:var(--muted);" id="session-count">0</span></div>
+        <div id="sessions-list"></div>
+        <button class="btn btn-danger" id="clear-btn" type="button" style="display:none;">Gesamte Historie löschen</button>
+      </div>
+      <div id="history-detail-view" class="card hidden">
+        <div class="summary-title">Spiel-Details</div>
+        <div class="summary-subtitle" id="detail-date">–</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-value" id="detail-points">0</div><div class="stat-label">Gesamtpunkte</div></div>
+          <div class="stat-box blue"><div class="stat-value" id="detail-avg">0.0</div><div class="stat-label">Average / Aufnahme</div></div>
+          <div class="stat-box green"><div class="stat-value" id="detail-bags">0</div><div class="stat-label">Säcke im Loch</div></div>
+          <div class="stat-box green"><div class="stat-value" id="detail-four-baggers">0</div><div class="stat-label">Four-Bagger</div></div>
+        </div>
+        <div id="detail-rounds"></div>
+        <button class="btn btn-secondary" id="back-to-history-btn" type="button" style="margin-top:12px;">← Zurück zur Historie</button>
+      </div>
+    </div>
+    <p class="footer-note">Daten werden lokal auf dem Gerät gespeichert</p>
+  </div>
+  <script>
+    const TOTAL_ROUNDS=10,STORAGE_KEY="cornhole_sessions_v1";
+    let currentRound=1,results=[],selectedPoints=null,selectedBags=null,memorySessions=[];
+    const $=id=>document.getElementById(id);
+    const pointsKeypad=$("points-keypad"),bagsKeypad=$("bags-keypad"),nextBtn=$("next-btn");
+    function getValidBags(p){const v=[];for(let b=0;b<=4;b++){const r=p-3*b;if(r>=0&&r<=4-b)v.push(b);}return v;}
+    function buildKeypads(){
+      pointsKeypad.innerHTML="";
+      for(let i=1;i<=12;i++){const b=document.createElement("button");b.type="button";b.className="key-btn";b.textContent=i;b.dataset.val=i;b.onclick=()=>selectPoints(i);pointsKeypad.appendChild(b);}
+      const z=document.createElement("button");z.type="button";z.className="key-btn zero-wide";z.textContent="0 Punkte";z.dataset.val=0;z.onclick=()=>selectPoints(0);pointsKeypad.appendChild(z);
+      bagsKeypad.innerHTML="";
+      for(let i=0;i<=4;i++){const b=document.createElement("button");b.type="button";b.className="key-btn bag-btn";b.textContent=i;b.dataset.val=i;b.onclick=()=>selectBags(i);bagsKeypad.appendChild(b);}
+    }
+    function selectPoints(v){
+      selectedPoints=v;$("selected-points-display").textContent=v+" Pkt";
+      [...pointsKeypad.children].forEach(b=>b.classList.toggle("selected",Number(b.dataset.val)===v));
+      const valid=getValidBags(v);
+      [...bagsKeypad.children].forEach(b=>{const n=Number(b.dataset.val);b.disabled=!valid.includes(n);});
+      if(valid.length===1)selectBags(valid[0]);
+      else if(selectedBags===null||!valid.includes(selectedBags)){selectedBags=null;$("selected-bags-display").textContent="–";[...bagsKeypad.children].forEach(b=>b.classList.remove("selected"));}
+      nextBtn.disabled=selectedPoints===null||selectedBags===null;
+    }
+    function selectBags(v){
+      selectedBags=v;$("selected-bags-display").textContent=v+(v===1?" Sack":" Säcke");
+      [...bagsKeypad.children].forEach(b=>b.classList.toggle("selected",Number(b.dataset.val)===v));
+      nextBtn.disabled=selectedPoints===null||selectedBags===null;
+    }
+    function resetSelection(){selectedPoints=null;selectedBags=null;$("selected-points-display").textContent="–";$("selected-bags-display").textContent="–";[...pointsKeypad.children].forEach(b=>b.classList.remove("selected"));[...bagsKeypad.children].forEach(b=>{b.classList.remove("selected");b.disabled=false;});nextBtn.disabled=true;}
+    function updateLiveStats(){const p=results.reduce((s,r)=>s+r.points,0),b=results.reduce((s,r)=>s+r.bags,0);$("live-points").textContent=p;$("live-bags").textContent=b;$("live-avg").textContent=results.length?(p/results.length).toFixed(2):"–";}
+    function initProgress(){const el=$("progress");el.innerHTML="";for(let i=1;i<=TOTAL_ROUNDS;i++){const d=document.createElement("div");d.className="progress-dot"+(i<currentRound?" done":i===currentRound?" current":"");el.appendChild(d);}}
+    function updateRoundDisplay(){$("round-number").textContent=currentRound;initProgress();updateLiveStats();resetSelection();}
+    function saveRound(){
+      if(selectedPoints===null||selectedBags===null)return;
+      results.push({points:selectedPoints,bags:selectedBags});
+      if(currentRound<TOTAL_ROUNDS){currentRound++;updateRoundDisplay();}
+      else{updateLiveStats();showSummary();}
+    }
+    function renderRounds(el,arr){el.innerHTML="";if(!arr||!arr.length){el.innerHTML='<div class="empty-state">Keine Einzelrunden gespeichert.</div>';return;}arr.forEach((r,i)=>{const d=document.createElement("div");d.className="history-item";d.innerHTML=`<span>Aufnahme ${i+1}</span><span>${r.points} Pkt · ${r.bags} Säcke${r.bags===4?'<span class="four-bagger-badge">4-BAGGER</span>':""}</span>`;el.appendChild(d);});}
+    function showSummary(){
+      $("input-phase").classList.add("hidden");$("summary-phase").classList.remove("hidden");
+      const count=results.length||1;
+      const p=results.reduce((s,r)=>s+Number(r.points||0),0),b=results.reduce((s,r)=>s+Number(r.bags||0),0),fb=results.filter(r=>Number(r.bags)===4).length,avg=(p/count).toFixed(2);
+      $("total-points").textContent=p;$("total-avg").textContent=avg;$("total-bags").textContent=b;$("four-baggers").textContent=fb;$("summary-avg-line").textContent=`Durchschnitt: ${avg} Punkte pro Aufnahme`;
+      renderRounds($("round-history"),results);
+    }
+    function restartTraining(){currentRound=1;results=[];$("summary-phase").classList.add("hidden");$("input-phase").classList.remove("hidden");updateRoundDisplay();}
+    function cancelGame(){if(!results.length&&selectedPoints===null&&selectedBags===null)return restartTraining();if(confirm("Aktuelles Spiel abbrechen und neu starten?"))restartTraining();}
+    function getSessions(){
+      try{
+        const raw=localStorage.getItem(STORAGE_KEY);
+        if(!raw)return memorySessions.slice();
+        const parsed=JSON.parse(raw);
+        return Array.isArray(parsed)?parsed:memorySessions.slice();
+      }catch(err){
+        return memorySessions.slice();
+      }
+    }
+    function saveSessions(sessions){
+      memorySessions=sessions.slice();
+      try{
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(sessions));
+      }catch(err){}
+    }
+    function saveCurrentTraining(){
+      const snapshot=results.length?results.map(r=>({points:Number(r.points||0),bags:Number(r.bags||0)})):[];
+      const p=snapshot.reduce((s,r)=>s+r.points,0),b=snapshot.reduce((s,r)=>s+r.bags,0),fb=snapshot.filter(r=>r.bags===4).length;
+      const sessions=getSessions();
+      sessions.unshift({id:Date.now(),date:new Date().toISOString(),points:p,bags:b,fourBaggers:fb,rounds:snapshot});
+      saveSessions(sessions);
+      restartTraining();
+      showScreen("history");
+    }
+    function showScreen(n){const t=n==="train";$("train-screen").classList.toggle("hidden",!t);$("history-screen").classList.toggle("hidden",t);$("tab-train").classList.toggle("active",t);$("tab-history").classList.toggle("active",!t);if(!t)showHistoryList();}
+    function showHistoryList(){$("history-detail-view").classList.add("hidden");$("history-list-view").classList.remove("hidden");renderHistory();}
+    function fmt(iso){const d=new Date(iso);if(isNaN(d.getTime()))return "– · –";return `${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${d.getFullYear()} · ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} Uhr`;}
+    function showSessionDetail(s){
+      $("history-list-view").classList.add("hidden");$("history-detail-view").classList.remove("hidden");
+      const rc=s.rounds&&s.rounds.length?s.rounds.length:TOTAL_ROUNDS;
+      $("detail-date").textContent=fmt(s.date);$("detail-points").textContent=s.points;$("detail-avg").textContent=(s.points/rc).toFixed(2);$("detail-bags").textContent=s.bags;$("detail-four-baggers").textContent=s.fourBaggers;
+      renderRounds($("detail-rounds"),s.rounds);
+    }
+    function renderHistory(){
+      const sessions=getSessions(),list=$("sessions-list");$("session-count").textContent=sessions.length+(sessions.length===1?" Training":" Trainings");
+      if(!sessions.length){$("overall-avg").textContent="–";list.innerHTML='<div class="empty-state">Noch keine Trainings gespeichert.</div>';$("clear-btn").style.display="none";return;}
+      $("overall-avg").textContent=(sessions.reduce((s,x)=>s+Number(x.points||0),0)/sessions.length).toFixed(1);
+      list.innerHTML="";sessions.forEach(s=>{const d=document.createElement("div");d.className="session-item";const rc=s.rounds&&s.rounds.length?s.rounds.length:TOTAL_ROUNDS;const parts=fmt(s.date).split(" · ");d.innerHTML=`<div><div class="session-date">${parts[0]}</div><div class="session-time">${parts[1]} · Ø ${(Number(s.points||0)/rc).toFixed(1)}</div></div><div><div class="session-points">${s.points}</div><div class="session-sub">${s.bags} Säcke · ${s.fourBaggers}× 4B</div></div>`;d.onclick=()=>showSessionDetail(s);list.appendChild(d);});
+      $("clear-btn").style.display="block";
+    }
+    nextBtn.onclick=saveRound;$("cancel-btn").onclick=cancelGame;$("save-btn").onclick=saveCurrentTraining;$("restart-btn").onclick=restartTraining;$("back-to-history-btn").onclick=showHistoryList;
+    $("clear-btn").onclick=()=>{if(confirm("Wirklich die gesamte Historie löschen?")){memorySessions=[];try{localStorage.removeItem(STORAGE_KEY);}catch(err){}renderHistory();}};
+    buildKeypads();updateRoundDisplay();
+
+    if("serviceWorker" in navigator){
+      window.addEventListener("load",function(){
+        navigator.serviceWorker.register("./sw.js").catch(function(){});
+      });
+    }
+  </script>
+</body>
+</html>
